@@ -1560,12 +1560,20 @@ window.__ModuleLoader__.load({
 						onClick: toggle,
 						'aria-expanded': open,
 						title: `${t('footerLabel')}${text === '' ? '' : ` · ${text}`}`,
+						'aria-label': `${t('footerLabel')}${text === '' ? '' : `：${text}`}`,
 						style: {
 							display: 'flex',
 							alignItems: 'center',
 							justifyContent: wide ? 'flex-start' : 'center',
 							gap: 6,
-							width: '100%',
+							// `sidebar.footer.action` 是一条不换行的 flex 行；飞牛等其它徽标以
+							// width:100% + flex:none 占满整行，这里若也声明 width:'100%' 会被 flex
+							// 压缩到 0 而「消失」。改为内容自适应、不收缩、宽态上限约半行，与同排
+							// 徽标并排共存。
+							flex: '0 0 auto',
+							width: 'auto',
+							maxWidth: wide ? '45%' : 'none',
+							overflow: 'hidden',
 							minWidth: 0,
 							padding: wide ? '6px 8px' : '6px 0',
 							border: '1px solid transparent',
@@ -1582,11 +1590,17 @@ window.__ModuleLoader__.load({
 							event.currentTarget.style.background = 'transparent'
 						},
 					},
-					showDot
+					// 窄轨（56px）里飞牛徽标已占 36px 方形，圆点会把两者一起挤出轨道：
+					// 窄轨只留「WB」两个字，健康状态放进悬停标题与浮层。
+					showDot && wide
 						? h('span', { style: { width: 6, height: 6, borderRadius: '50%', background: tone, flex: '0 0 auto' } })
 						: null,
 					wide
-						? h('span', { style: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, text === '' ? 'WB' : `WB ${text}`)
+						? h(
+							'span',
+							{ style: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } },
+							text === '' ? 'WB' : `WB ${text}`,
+						)
 						: h('span', { style: { fontSize: 11 } }, 'WB'),
 				),
 				popover,
@@ -1653,7 +1667,9 @@ window.__ModuleLoader__.load({
 							{
 								name: 'sidebar.footer.action',
 								id: 'workbuddy-quota',
-								order: 50,
+								// 排在其它整行宽徽标（如飞牛 os 的 order:10）之前：行内靠前的内容自
+								// 适应项能保住自己的宽度，整行项在右侧收尾，互不遮挡。
+								order: 5,
 								label: () => t('footerLabel'),
 							},
 							(ownerProps = {}) => h(WorkBuddyFooter, { ...ownerProps, t }),
